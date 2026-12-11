@@ -77,6 +77,10 @@ LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/orders/"
 LOGOUT_REDIRECT_URL = "/login/"
 
+# cookie 不分 port：避免同機其他 localhost 專案的 sessionid / csrftoken 互相覆蓋造成被登出
+SESSION_COOKIE_NAME = "order_manager_sessionid"
+CSRF_COOKIE_NAME = "order_manager_csrftoken"
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
