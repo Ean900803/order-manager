@@ -1,0 +1,33 @@
+{# 新增進貨畫面（循序圖稱「新增庫存畫面」）[SD 3.2.3 循序圖] [SD 2.3.3 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}新增進貨{% endblock %}
+
+{% block content %}
+{{ ui.form_header("新增進貨", "/stock-entries") }}
+
+<div class="card form-card">
+  <form method="post" class="card-body p-4" novalidate>
+    {% call ui.field("product_id", "商品（進貨單位）", errors, required=true) %}
+    <select
+      id="product_id"
+      name="product_id"
+      class="form-select {{ 'is-invalid' if errors['product_id'] }}"
+    >
+      <option value="">請選擇商品</option>
+      {% for product in products %}
+      <option
+        value="{{ product.p_id }}"
+        {{ "selected" if form.get("product_id") == product.p_id | string }}
+      >{{ product.name }}（{{ product.unit.name }}）</option>
+      {% endfor %}
+    </select>
+    {% endcall %}
+
+    {{ ui.text_field("quantity", "進貨數量", form, errors, required=true) }}
+    {{ ui.text_field("unit_cost", "單位成本", form, errors, required=true) }}
+    {{ ui.text_field("restocked_date", "進貨日期", form, errors, required=true, type="date") }}
+    {{ ui.form_buttons("/stock-entries") }}
+  </form>
+</div>
+{% endblock %}

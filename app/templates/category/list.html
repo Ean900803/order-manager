@@ -1,0 +1,45 @@
+{# 分類管理畫面 [SD 3.2.10 循序圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}商品分類管理{% endblock %}
+
+{% block content %}
+{{ ui.list_header("商品分類管理", "folder", "/categories/new", "新增分類") }}
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>編號</th><th>分類名稱</th><th>狀態</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for category in page.items %}
+        {% set url = "/categories/%d" % category.cat_id %}
+        <tr class="{{ 'table-secondary' if category.deactivated_at }}">
+          <td>{{ category.cat_id }}</td>
+          <td>{{ category.name }}</td>
+          <td>
+            {% if category.deactivated_at %}
+            <span class="badge bg-secondary">已停用</span>
+            {% else %}
+            <span class="badge bg-success">啟用中</span>
+            {% endif %}
+          </td>
+          <td class="text-nowrap">
+            <a href="{{ url }}/edit" class="btn btn-sm btn-outline-secondary">編輯</a>
+            {% if category.deactivated_at %}
+            {{ ui.post_button(url ~ "/reactivate", "啟用", "success", "確定要重新啟用此分類？") }}
+            {% else %}
+            {{ ui.post_button(url ~ "/deactivate", "停用", "danger", "確定要停用此分類？新商品將無法選用。") }}
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-4">尚無分類資料</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ ui.pagination(page) }}
+{% endblock %}

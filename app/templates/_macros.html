@@ -1,0 +1,123 @@
+{# 欄位外框：標題、必填星號與錯誤訊息；輸入元件由呼叫端以 call 區塊提供 #}
+{% macro field(name, label, errors, required=false) %}
+<div class="mb-3">
+  <label class="form-label fw-semibold" for="{{ name }}">
+    {{ label }}{% if required %} <span class="text-danger">*</span>{% endif %}
+  </label>
+  {{ caller() }}
+  {% if errors[name] %}
+  <div class="text-danger small mt-1">{{ errors[name] }}</div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro text_field(name, label, form, errors, required=false, type="text", maxlength=none) %}
+{% call field(name, label, errors, required) %}
+<input
+  type="{{ type }}"
+  id="{{ name }}"
+  name="{{ name }}"
+  value="{{ '' if type == 'password' else form.get(name, '') }}"
+  class="form-control {{ 'is-invalid' if errors[name] }}"
+  {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+  {% if required %}required{% endif %}
+>
+{% endcall %}
+{% endmacro %}
+
+{% macro textarea_field(name, label, form, errors) %}
+{% call field(name, label, errors) %}
+<textarea
+  id="{{ name }}"
+  name="{{ name }}"
+  rows="3"
+  maxlength="1000"
+  class="form-control {{ 'is-invalid' if errors[name] }}"
+>{{ form.get(name, '') }}</textarea>
+{% endcall %}
+{% endmacro %}
+
+{% macro form_buttons(cancel_url) %}
+<hr class="my-4">
+<button type="submit" class="btn btn-primary px-4">
+  <i class="bi bi-check-lg me-1"></i>儲存
+</button>
+<a href="{{ cancel_url }}" class="btn btn-outline-secondary">取消</a>
+{% endmacro %}
+
+{# 清單列上的單一按鈕動作（刪除、停用、啟用） #}
+{% macro post_button(action, label, style, confirm_text) %}
+<form
+  method="post"
+  action="{{ action }}"
+  class="d-inline"
+  data-confirm="{{ confirm_text }}"
+  onsubmit="return confirm(this.dataset.confirm)"
+>
+  <button class="btn btn-sm btn-outline-{{ style }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{# query 為保留的查詢條件，例如 {"q": q} #}
+{% macro pagination(page, query={}) %}
+{% if page.number > 1 or page.has_next %}
+<nav class="mt-3">
+  <ul class="pagination pagination-sm justify-content-center">
+    {% if page.number > 1 %}
+    <li class="page-item">
+      <a class="page-link" href="?{{ dict(query, page=page.number - 1) | urlencode }}">上一頁</a>
+    </li>
+    {% endif %}
+    <li class="page-item active"><span class="page-link">第 {{ page.number }} 頁</span></li>
+    {% if page.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?{{ dict(query, page=page.number + 1) | urlencode }}">下一頁</a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro search_form(url, q, placeholder) %}
+<form method="get" class="card card-body mb-3 py-2">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-9">
+      <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        class="form-control form-control-sm"
+        placeholder="{{ placeholder }}"
+        aria-label="{{ placeholder }}"
+      >
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-sm btn-primary">
+        <i class="bi bi-search me-1"></i>查詢
+      </button>
+      <a href="{{ url }}" class="btn btn-sm btn-outline-secondary">重置</a>
+    </div>
+  </div>
+</form>
+{% endmacro %}
+
+{% macro form_header(title, back_url) %}
+<div class="d-flex align-items-center gap-2 mb-4">
+  <a href="{{ back_url }}" class="btn btn-sm btn-outline-secondary" aria-label="返回">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h1 class="h5 fw-bold mb-0">{{ title }}</h1>
+</div>
+{% endmacro %}
+
+{% macro list_header(title, icon, create_url=none, create_label=none) %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4"><i class="bi bi-{{ icon }} me-2"></i>{{ title }}</h1>
+  {% if create_url %}
+  <a href="{{ create_url }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>{{ create_label }}
+  </a>
+  {% endif %}
+</div>
+{% endmacro %}

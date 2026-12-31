@@ -1,0 +1,99 @@
+{# 訂單內容與變更狀態 [SD 3.2.8 循序圖] [SD 3.2.2 循序圖] [SD 2.3.2 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}訂單 #{{ order.o_id }}{% endblock %}
+
+{% block content %}
+{% set customer = order.customer.get_customer_info() %}
+{{ ui.form_header("訂單 #%d" % order.o_id, "/orders") }}
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <dl class="mb-0">
+          <dt>狀態</dt>
+          <dd><span class="badge badge-{{ order.status.value }}">{{ order.status.label }}</span></dd>
+          <dt>訂單日期</dt>
+          <dd>{{ order.order_date.strftime("%Y-%m-%d %H:%M") }}</dd>
+          <dt>建立人員</dt>
+          <dd>{{ order.created_by.name }}</dd>
+          <dt>客戶</dt>
+          <dd>{{ customer.name }}</dd>
+          <dt>客戶電話</dt>
+          <dd>{{ customer.phone or "—" }}</dd>
+          <dt>客戶地址</dt>
+          <dd class="mb-0">{{ customer.address or "—" }}</dd>
+        </dl>
+
+        {# [SD 2.1 使用案例圖] 變更狀態限業務、主管、管理員，後端路由另有檢查 #}
+        {% if user.is_privileged and not order.is_final %}
+        <hr>
+        <form method="post" action="/orders/{{ order.o_id }}/status">
+          <label class="form-label fw-semibold" for="status">修改狀態</label>
+          <select id="status" name="status" class="form-select">
+            {% for option in OrderStatus %}
+            <option value="{{ option.value }}" {{ "selected" if order.status == option }}>
+              {{ option.label }}
+            </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">改為「已完成」會扣除庫存；已完成或已取消後不能再變更。</div>
+          <button type="submit" class="btn btn-primary w-100 mt-2">更新狀態</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>商品</th><th>成交單價</th>
+              {% if user.is_privileged %}<th>成交成本</th>{% endif %}
+              <th>數量</th><th>折扣</th><th class="text-end">小計</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for detail in order.details %}
+            <tr>
+              <td>{{ detail.product.name }}</td>
+              <td>${{ detail.unit_price }}</td>
+              {% if user.is_privileged %}<td>${{ detail.unit_cost }}</td>{% endif %}
+              <td>{{ detail.quantity }} {{ detail.product.unit.name }}</td>
+              <td>{{ "%.2f" | format(detail.discount_rate * 100) }}%</td>
+              <td class="text-end">${{ detail.calculate_subtotal() }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot class="table-light fw-bold">
+            <tr>
+              <td colspan="{{ 5 if user.is_privileged else 4 }}" class="text-end">總額</td>
+              <td class="text-end">${{ order.calculate_total() }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    {% if user.is_privileged %}
+    <div class="mt-3">
+      {% if not order.is_final %}
+      <a href="/orders/{{ order.o_id }}/edit" class="btn btn-sm btn-outline-secondary">修改內容</a>
+      {% endif %}
+      {% if order.status != OrderStatus.COMPLETED %}
+      {{ ui.post_button(
+        "/orders/%d/delete" % order.o_id,
+        "刪除訂單",
+        "danger",
+        "確定要刪除此訂單？此操作無法復原。",
+      ) }}
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

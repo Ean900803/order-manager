@@ -1,0 +1,126 @@
+{# 新增／編輯商品畫面 [SD 3.2.4 循序圖] [SD 2.3.4 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ action }}商品{% endblock %}
+
+{% macro quick_create_button(select_id, label, url) %}
+<button
+  type="button"
+  class="btn btn-outline-secondary"
+  data-bs-toggle="modal"
+  data-bs-target="#quick-create-modal"
+  data-select="{{ select_id }}"
+  data-label="{{ label }}"
+  data-url="{{ url }}"
+>新增{{ label }}</button>
+{% endmacro %}
+
+{% block content %}
+{{ ui.form_header(action ~ "商品", "/products") }}
+
+<div class="card form-card">
+  <form method="post" class="card-body p-4" novalidate>
+    {{ ui.text_field("name", "商品名稱", form, errors, required=true, maxlength=50) }}
+
+    {% call ui.field("category_id", "分類", errors, required=true) %}
+    <div class="input-group">
+      <select
+        id="category_id"
+        name="category_id"
+        class="form-select {{ 'is-invalid' if errors['category_id'] }}"
+      >
+        <option value="">請選擇分類</option>
+        {% for category in categories %}
+        <option
+          value="{{ category.cat_id }}"
+          {{ "selected" if form.get("category_id") | string == category.cat_id | string }}
+        >{{ category.name }}</option>
+        {% endfor %}
+      </select>
+      {{ quick_create_button("category_id", "分類", "/categories/quick") }}
+    </div>
+    {% endcall %}
+
+    {% call ui.field("unit_id", "單位", errors, required=true) %}
+    <div class="input-group">
+      <select
+        id="unit_id"
+        name="unit_id"
+        class="form-select {{ 'is-invalid' if errors['unit_id'] }}"
+      >
+        <option value="">請選擇單位</option>
+        {% for unit in units %}
+        <option
+          value="{{ unit.u_id }}"
+          {{ "selected" if form.get("unit_id") | string == unit.u_id | string }}
+        >{{ unit.name }}</option>
+        {% endfor %}
+      </select>
+      {{ quick_create_button("unit_id", "單位", "/units/quick") }}
+    </div>
+    {% endcall %}
+
+    {{ ui.text_field("price", "售價", form, errors, required=true) }}
+    {{ ui.textarea_field("description", "商品描述", form, errors) }}
+    {{ ui.textarea_field("note", "備註", form, errors) }}
+    {{ ui.form_buttons("/products") }}
+  </form>
+</div>
+
+{# [SD 2.3.4 活動圖 - 無合適分類或單位] 直接新增後選用，已填的商品資料不會遺失 #}
+<div class="modal fade" id="quick-create-modal" tabindex="-1" aria-labelledby="quick-create-title">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="quick-create-title"></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="quick-create-name">名稱</label>
+        <input type="text" id="quick-create-name" name="name" class="form-control">
+        <div class="text-danger small mt-1" id="quick-create-error" role="alert"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+        <button type="submit" class="btn btn-primary">新增並選用</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const modal = document.getElementById("quick-create-modal");
+  const modalForm = modal.querySelector("form");
+  const errorText = document.getElementById("quick-create-error");
+  let target = {};
+
+  modal.addEventListener("show.bs.modal", (event) => {
+    target = event.relatedTarget.dataset;
+    document.getElementById("quick-create-title").textContent = `新增${target.label}`;
+    errorText.textContent = "";
+    modalForm.reset();
+  });
+  modal.addEventListener("shown.bs.modal", () => modalForm.elements.name.focus());
+
+  modalForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    let result;
+    try {
+      const response = await fetch(target.url, { method: "POST", body: new FormData(modalForm) });
+      result = await response.json();
+    } catch {
+      result = { error: "新增失敗，請重新整理頁面後再試。" };
+    }
+
+    if (result.error) {
+      errorText.textContent = result.error;
+      return;
+    }
+    const option = new Option(result.name, result.id, true, true);
+    document.getElementById(target.select).add(option);
+    bootstrap.Modal.getInstance(modal).hide();
+  });
+</script>
+{% endblock %}

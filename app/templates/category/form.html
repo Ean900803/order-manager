@@ -1,0 +1,15 @@
+{# 新增／編輯商品分類畫面 [SD 3.2.10 循序圖] [SD 2.3.10 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ action }}分類{% endblock %}
+
+{% block content %}
+{{ ui.form_header(action ~ "分類", "/categories") }}
+
+<div class="card form-card">
+  <form method="post" class="card-body p-4" novalidate>
+    {{ ui.text_field("name", "分類名稱", form, errors, required=true, maxlength=20) }}
+    {{ ui.form_buttons("/categories") }}
+  </form>
+</div>
+{% endblock %}

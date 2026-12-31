@@ -14,9 +14,6 @@ __pycache__/
 venv/
 *.egg-info/
 
-# Django
-staticfiles/
-media/
 
 # Docker
 *.log
@@ -29,3 +26,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# SQLite
+*.db
+*.db-journal

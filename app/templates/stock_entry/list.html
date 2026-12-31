@@ -1,0 +1,38 @@
+{# 進貨紀錄畫面 [SD 2.3.3 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}進貨紀錄{% endblock %}
+
+{% block content %}
+{{ ui.list_header("進貨紀錄", "truck", "/stock-entries/new", "新增進貨") }}
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>編號</th><th>進貨日期</th><th>商品</th><th>數量</th><th>剩餘</th>
+          <th>單位成本</th><th>總成本</th><th>進貨人員</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in page.items %}
+        <tr>
+          <td>{{ entry.stock_entry_id }}</td>
+          <td>{{ entry.restocked_date }}</td>
+          <td>{{ entry.product.name }}</td>
+          <td>{{ entry.quantity }} {{ entry.unit.name }}</td>
+          <td>{{ entry.get_remaining_quantity() }}</td>
+          <td>${{ entry.unit_cost }}</td>
+          <td>${{ entry.calculate_total_cost() }}</td>
+          <td>{{ entry.restocked_by.name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">尚無進貨紀錄</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ ui.pagination(page) }}
+{% endblock %}

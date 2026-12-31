@@ -1,0 +1,15 @@
+{# 新增／編輯商品單位畫面 [SD 3.2.11 循序圖] [SD 2.3.11 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ action }}單位{% endblock %}
+
+{% block content %}
+{{ ui.form_header(action ~ "單位", "/units") }}
+
+<div class="card form-card">
+  <form method="post" class="card-body p-4" novalidate>
+    {{ ui.text_field("name", "單位名稱", form, errors, required=true, maxlength=10) }}
+    {{ ui.form_buttons("/units") }}
+  </form>
+</div>
+{% endblock %}

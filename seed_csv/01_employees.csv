@@ -1,7 +1,0 @@
-eId,password,username,name,cellphone,address,resigned_date
-1,pbkdf2_sha256$600000$3wLsxTWEP64BojNQrSfVZP$o07EKgCyEczz6Udw6SRL0pWwULjYbh43QCEo+pEcrSM=,admin,管理員,0900000000,,
-2,pbkdf2_sha256$600000$MqpNouypFQSqK8Af17noJS$JwvLdgSqTQ1iV4wkhSLG+6ZGRgWal7enaA/GAxcz+Zg=,staff1,陳業務1,0913356886,,
-3,pbkdf2_sha256$600000$MqpNouypFQSqK8Af17noJS$JwvLdgSqTQ1iV4wkhSLG+6ZGRgWal7enaA/GAxcz+Zg=,staff2,張業務2,0942868828,,
-4,pbkdf2_sha256$600000$MqpNouypFQSqK8Af17noJS$JwvLdgSqTQ1iV4wkhSLG+6ZGRgWal7enaA/GAxcz+Zg=,staff3,李主管3,0928728463,,
-5,pbkdf2_sha256$600000$MqpNouypFQSqK8Af17noJS$JwvLdgSqTQ1iV4wkhSLG+6ZGRgWal7enaA/GAxcz+Zg=,staff4,陳員工4,0983197857,,
-6,pbkdf2_sha256$600000$MqpNouypFQSqK8Af17noJS$JwvLdgSqTQ1iV4wkhSLG+6ZGRgWal7enaA/GAxcz+Zg=,staff5,陳員工5,0989254563,,

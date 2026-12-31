@@ -11,3 +11,7 @@ dist/
 build/
 .venv/
 venv/
+*.db
+tests/
+.pytest_cache
+.ruff_cache

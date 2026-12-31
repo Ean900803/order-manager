@@ -1,0 +1,228 @@
+{# 新增／修改訂單畫面 [SD 3.2.1 循序圖] [SD 2.3.1 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% set title = "修改訂單 #%d" % order.o_id if order else "新增訂單" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% macro line_row(row) %}
+<tr class="order-line">
+  <td>
+    <select name="product_id" class="form-select form-select-sm" aria-label="商品">
+      <option value="">請選擇商品</option>
+      {% for product in products %}
+      <option
+        value="{{ product.p_id }}"
+        data-price="{{ product.price }}"
+        data-unit="{{ product.unit.name }}"
+        data-available="{{ product.inventory.get_available_quantity() if product.inventory else 0 }}"
+        {{ "selected" if row.product_id == product.p_id | string }}
+      >{{ product.name }}</option>
+      {% endfor %}
+    </select>
+    <div class="line-stock small text-muted"></div>
+  </td>
+  <td class="line-price">—</td>
+  <td>
+    <input
+      type="number"
+      name="quantity"
+      value="{{ row.quantity }}"
+      min="1"
+      step="1"
+      class="form-control form-control-sm"
+      aria-label="數量"
+    >
+  </td>
+  <td>
+    <input
+      type="number"
+      name="discount_percent"
+      value="{{ row.discount_percent }}"
+      min="0"
+      max="100"
+      step="0.01"
+      class="form-control form-control-sm"
+      aria-label="折扣百分比"
+    >
+  </td>
+  <td class="line-subtotal text-end">—</td>
+  <td>
+    <button type="button" class="remove-line btn btn-sm btn-outline-danger" aria-label="移除此列">
+      <i class="bi bi-trash"></i>
+    </button>
+  </td>
+</tr>
+{% endmacro %}
+
+{% block content %}
+{{ ui.form_header(title, "/orders/%d" % order.o_id if order else "/orders") }}
+
+{% set errors = error.errors if error else {} %}
+{% if error %}
+<div class="alert alert-danger" role="alert">
+  {{ error.message }}
+  <ul class="mb-0">
+    {% for message in errors.values() %}<li>{{ message }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form method="post" id="order-form" novalidate>
+  <div class="card mb-3">
+    <div class="card-body row">
+      <div class="col-md-6">
+        {% call ui.field("customer_id", "客戶", errors, required=true) %}
+        <select
+          id="customer_id"
+          name="customer_id"
+          class="form-select {{ 'is-invalid' if errors['customer_id'] }}"
+        >
+          <option value="">請選擇客戶</option>
+          {% for customer in customers %}
+          <option
+            value="{{ customer.cust_id }}"
+            {{ "selected" if form.get("customer_id") | string == customer.cust_id | string }}
+          >{{ customer.name }}</option>
+          {% endfor %}
+        </select>
+        {% endcall %}
+      </div>
+      <div class="col-md-6">
+        {{ ui.text_field("order_date", "訂單日期", form, errors, required=true, type="datetime-local") }}
+      </div>
+    </div>
+  </div>
+
+  {% if order %}
+  {# 既有明細保留成交當下的價格，只能移除 #}
+  {% set removed_ids = form.getlist("removed_detail_ids") if error else [] %}
+  <div class="card mb-3">
+    <div class="card-header fw-semibold">既有明細</div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>商品</th><th>成交單價</th><th>數量</th><th>折扣</th><th class="text-end">小計</th><th>移除</th></tr>
+        </thead>
+        <tbody>
+          {% for detail in order.details %}
+          <tr>
+            <td>{{ detail.product.name }}</td>
+            <td>${{ detail.unit_price }}</td>
+            <td>{{ detail.quantity }} {{ detail.product.unit.name }}</td>
+            <td>{{ "%.2f" | format(detail.discount_rate * 100) }}%</td>
+            <td class="text-end">${{ detail.calculate_subtotal() }}</td>
+            <td>
+              <input
+                type="checkbox"
+                name="removed_detail_ids"
+                value="{{ detail.order_detail_id }}"
+                data-subtotal="{{ detail.calculate_subtotal() }}"
+                class="form-check-input"
+                aria-label="移除 {{ detail.product.name }}"
+                {{ "checked" if detail.order_detail_id | string in removed_ids }}
+              >
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">{{ "追加明細" if order else "訂單明細" }}</span>
+      <button type="button" id="add-line" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-plus-lg me-1"></i>新增一列
+      </button>
+    </div>
+    <div class="table-responsive">
+      <table class="order-lines table align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>商品</th><th>單價</th><th>數量</th><th>折扣 (%)</th><th class="text-end">小計</th><th></th></tr>
+        </thead>
+        <tbody id="order-lines">
+          {% for row in rows %}{{ line_row(row) }}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer text-end fw-bold">總額 <span id="order-total">$0.00</span></div>
+  </div>
+
+  <button type="submit" class="btn btn-primary px-4">
+    <i class="bi bi-check-lg me-1"></i>儲存訂單
+  </button>
+</form>
+
+<template id="line-template">{{ line_row(empty_line) }}</template>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .order-lines th:nth-child(1) { min-width: 220px; }
+  .order-lines th:nth-child(3),
+  .order-lines th:nth-child(4) { min-width: 110px; }
+  .order-lines th:nth-child(5) { min-width: 120px; }
+</style>
+<script>
+  const linesBody = document.getElementById("order-lines");
+  const lineTemplate = document.getElementById("line-template");
+  const orderForm = document.getElementById("order-form");
+
+  // 金額以「分」為單位用整數計算，避免浮點誤差，結果與後端 Decimal 一致
+  function toHundredths(text) {
+    const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(text.trim());
+    return match ? BigInt(match[1] + (match[2] ?? "").padEnd(2, "0")) : null;
+  }
+
+  function formatMoney(cents) {
+    const digits = cents.toString().padStart(3, "0");
+    return `$${digits.slice(0, -2)}.${digits.slice(-2)}`;
+  }
+
+  // 更新一列的單價、庫存提示與小計，回傳小計（分）
+  function updateLine(line) {
+    const { price, unit, available } = line.querySelector("[name=product_id]").selectedOptions[0].dataset;
+    const quantityText = line.querySelector("[name=quantity]").value;
+    const quantity = /^\d+$/.test(quantityText) ? BigInt(quantityText) : 0n;
+    const discount = toHundredths(line.querySelector("[name=discount_percent]").value);
+
+    const stockHint = line.querySelector(".line-stock");
+    const isShort = price !== undefined && quantity > BigInt(available);
+    stockHint.textContent = price ? `目前庫存 ${available} ${unit}${isShort ? "，庫存不足" : ""}` : "";
+    stockHint.classList.toggle("text-danger", isShort);
+    stockHint.classList.toggle("text-muted", !isShort);
+    line.querySelector(".line-price").textContent = price ? `$${price}` : "—";
+
+    const isComplete = price && quantity > 0n && discount !== null && discount <= 10000n;
+    const subtotal = isComplete
+      ? (toHundredths(price) * quantity * (10000n - discount) + 5000n) / 10000n
+      : 0n;
+    line.querySelector(".line-subtotal").textContent = isComplete ? formatMoney(subtotal) : "—";
+    return subtotal;
+  }
+
+  function updateTotal() {
+    let total = 0n;
+    linesBody.querySelectorAll(".order-line").forEach((line) => { total += updateLine(line); });
+    orderForm.querySelectorAll("[name=removed_detail_ids]:not(:checked)").forEach((checkbox) => {
+      total += toHundredths(checkbox.dataset.subtotal);
+    });
+    document.getElementById("order-total").textContent = formatMoney(total);
+  }
+
+  document.getElementById("add-line").addEventListener("click", () => {
+    linesBody.append(lineTemplate.content.cloneNode(true));
+    updateTotal();
+  });
+  linesBody.addEventListener("click", (event) => {
+    const removeButton = event.target.closest(".remove-line");
+    if (!removeButton) return;
+    removeButton.closest(".order-line").remove();
+    updateTotal();
+  });
+  orderForm.addEventListener("input", updateTotal);
+  updateTotal();
+</script>
+{% endblock %}

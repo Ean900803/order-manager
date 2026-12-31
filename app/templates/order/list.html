@@ -1,0 +1,64 @@
+{# 訂單管理畫面 [SD 3.2.8 循序圖] [SD 2.3.8 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}訂單管理{% endblock %}
+
+{% block content %}
+{{ ui.list_header("訂單管理", "cart3", "/orders/new", "新增訂單") }}
+
+<form method="get" class="card card-body mb-3 py-2">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-6">
+      <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        class="form-control form-control-sm"
+        placeholder="輸入客戶名稱或訂單編號"
+        aria-label="客戶名稱或訂單編號"
+      >
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm" aria-label="訂單狀態">
+        <option value="">所有狀態</option>
+        {% for option in OrderStatus %}
+        <option value="{{ option.value }}" {{ "selected" if status == option.value }}>
+          {{ option.label }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-sm btn-primary">
+        <i class="bi bi-search me-1"></i>查詢
+      </button>
+      <a href="/orders" class="btn btn-sm btn-outline-secondary">重置</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>編號</th><th>客戶</th><th>訂單日期</th><th>狀態</th><th>總額</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for order, customer, total in page.items %}
+        <tr>
+          <td>{{ order.o_id }}</td>
+          <td>{{ customer.name }}</td>
+          <td>{{ order.order_date.strftime("%Y-%m-%d %H:%M") }}</td>
+          <td><span class="badge badge-{{ order.status.value }}">{{ order.status.label }}</span></td>
+          <td>${{ total }}</td>
+          <td><a href="/orders/{{ order.o_id }}" class="btn btn-sm btn-outline-primary">查看</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">查無符合條件的訂單</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ ui.pagination(page, {"q": q, "status": status}) }}
+{% endblock %}

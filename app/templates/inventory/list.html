@@ -1,0 +1,45 @@
+{# 庫存查詢畫面 [SD 3.2.9 循序圖] [SD 2.3.9 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}庫存查詢{% endblock %}
+
+{% block content %}
+{{ ui.list_header("庫存查詢", "boxes") }}
+{{ ui.search_form("/inventory", q, "輸入商品名稱") }}
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>商品</th><th>分類</th><th>售價</th><th>庫存數量</th><th>單位</th><th>狀態</th></tr>
+      </thead>
+      <tbody>
+        {% for product, available_quantity in page.items %}
+        <tr class="{{ 'table-danger' if available_quantity < 0 }}">
+          <td>
+            {{ product.name }}
+            {% if product.deactivated_at %}<span class="badge bg-secondary">已停用</span>{% endif %}
+          </td>
+          <td>{{ product.category.name }}</td>
+          <td>${{ product.price }}</td>
+          <td class="fw-semibold">{{ available_quantity }}</td>
+          <td>{{ product.unit.name }}</td>
+          <td>
+            {% if available_quantity < 0 %}
+            <span class="badge bg-danger">庫存不足</span>
+            {% elif available_quantity == 0 %}
+            <span class="badge bg-secondary">無庫存</span>
+            {% else %}
+            <span class="badge bg-success">正常</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">查無此商品</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ ui.pagination(page, {"q": q}) }}
+{% endblock %}

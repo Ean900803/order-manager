@@ -1,0 +1,31 @@
+{# 新增員工帳號畫面 [SD 3.2.12 循序圖] [SD 2.3.12 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}新增員工{% endblock %}
+
+{% block content %}
+{{ ui.form_header("新增員工", "/employees") }}
+
+<div class="card form-card">
+  <form method="post" class="card-body p-4" novalidate>
+    {{ ui.text_field("username", "帳號", form, errors, required=true, maxlength=20) }}
+    {{ ui.text_field("password", "密碼（至少 8 個字）", form, errors, required=true, type="password") }}
+    {{ ui.text_field("name", "姓名", form, errors, required=true, maxlength=20) }}
+    {{ ui.text_field("phone", "手機", form, errors, required=true, type="tel", maxlength=10) }}
+    {{ ui.text_field("address", "地址", form, errors, maxlength=100) }}
+
+    {% call ui.field("role", "職位", errors, required=true) %}
+    <select id="role" name="role" class="form-select {{ 'is-invalid' if errors['role'] }}">
+      <option value="">請選擇職位</option>
+      {% for role in Role %}
+      <option value="{{ role.value }}" {{ "selected" if form.get("role") == role.value }}>
+        {{ role.label }}
+      </option>
+      {% endfor %}
+    </select>
+    {% endcall %}
+
+    {{ ui.form_buttons("/employees") }}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{# 新增／編輯客戶畫面 [SD 3.2.5 循序圖] [SD 2.3.5 活動圖] #}
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ action }}客戶{% endblock %}
+
+{% block content %}
+{{ ui.form_header(action ~ "客戶", "/customers") }}
+
+<div class="card form-card">
+  <form method="post" class="card-body p-4" novalidate>
+    {{ ui.text_field("name", "客戶名稱", form, errors, required=true, maxlength=20) }}
+    {{ ui.text_field("phone", "電話", form, errors, type="tel", maxlength=20) }}
+    {{ ui.text_field("address", "地址", form, errors, maxlength=100) }}
+    {{ ui.textarea_field("note", "備註", form, errors) }}
+    {{ ui.form_buttons("/customers") }}
+  </form>
+</div>
+{% endblock %}
